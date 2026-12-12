@@ -33,6 +33,20 @@ module.exports = {
   devServer: {
     port: port,
     open: true,
+    proxy: {
+      '^/api/telemetry/weijiazhuang$': {
+        target: process.env.XNY_TELEMETRY_PROXY_TARGET || 'http://127.0.0.1:18403',
+        changeOrigin: true,
+        secure: true,
+        pathRewrite: { '^/api/telemetry/': '/screen/' },
+      },
+      '^/api/': {
+        target: process.env.XNY_API_PROXY_TARGET || 'http://127.0.0.1:8083',
+        changeOrigin: true,
+        secure: true,
+        pathRewrite: { '^/api/': '/' },
+      },
+    },
     overlay: {
       warnings: false,
       errors: true

@@ -1,0 +1,13 @@
+行政区轮廓与市界取自阿里云 DataV.GeoAtlas 的 GeoJSON 数据。
+https://datav.aliyun.com/portal/school/atlas/area_selector
+https://geo.datav.aliyun.com/areas_v3/bound/100000.json
+https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json
+https://geo.datav.aliyun.com/areas_v3/bound/610000.json
+https://geo.datav.aliyun.com/areas_v3/bound/610000_full.json
+
+地形起伏源于 Mapzen Terrain Tiles，通过 AWS Open Data 的 Terrarium 数据解码采样。
+Terrain Tiles was accessed on 2026-12-12 from https://registry.opendata.aws/terrain-tiles/
+Mapzen | ETOPO1 (NOAA) | GMTED2010 and SRTM (U.S. Geological Survey)
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+场站标注按城市示意，地形高度夸张。仅用于本项目内网可视化，不用于测绘、导航或工程定位。

@@ -1,28 +1,28 @@
 <template>
   <div class="side">
     <div class="side-container" :class="{ sideShow }" ref="container" @click.stop="() => {}">
-      <div class="userMsg">
+      <div v-if="!standalone" class="userMsg" :inert="sideShow ? null : ''">
         <div class="userImg"></div>
         <div class="userName">{{ userName }}</div>
       </div>
-      <div class="sideList" v-if="sideList.length">
+      <div class="sideList" :inert="sideShow ? null : ''" v-if="sideList.length">
         <div class="projectName" v-if="projectName">
           <div>
             <span>{{ projectName }}</span>
           </div>
         </div>
-        <div class="sideList-item" :class="{ sideActive: slideActive === index }" @click="handleSideItem(item, index)" v-for="(item, index) in sideList" :key="index">{{ item.label }}</div>
+        <div class="sideList-item" role="button" :tabindex="sideShow ? 0 : -1" @keydown.enter="handleSideItem(item, index)" @keydown.space.prevent="handleSideItem(item, index)" :class="{ sideActive: $route.path === item.path }" @click="handleSideItem(item, index)" v-for="(item, index) in sideList" :key="index">{{ item.label }}</div>
       </div>
-      <div class="userPage">
+      <div v-if="!standalone" class="userPage" :inert="sideShow ? null : ''">
         <div class="userPage-title">
           <div>
             <span>{{ '系统管理' }}</span>
           </div>
         </div>
-        <div class="sideList-item" :class="{ sideActive: $route.path === item.path }" v-show="hideRoute(item)" @click="handleUserSide(index)" v-for="(item, index) in userPageList" :key="index">{{ item.label }}</div>
+        <div class="sideList-item" :class="{ sideActive: $route.path === item.path }" role="button" :tabindex="sideShow ? 0 : -1" @keydown.enter="handleUserSide(index)" @keydown.space.prevent="handleUserSide(index)" v-show="hideRoute(item)" @click="handleUserSide(index)" v-for="(item, index) in userPageList" :key="index">{{ item.label }}</div>
       </div>
-      <div class="back" @click="handleBack" v-if="back"></div>
-      <div class="control" :class="{ controlShow: !sideShow, controlHide: sideShow }" @click.stop="handleSide"></div>
+      <button class="back" type="button" :tabindex="sideShow ? 0 : -1" :aria-label="backTo.startsWith('/country') ? '返回全国总览' : backTo ? '返回陕西省' : '返回'" @click="handleBack" v-if="back"></button>
+      <button class="control" ref="control" type="button" :aria-label="sideShow ? '收起侧栏' : '展开侧栏'" :aria-expanded="sideShow" :class="{ controlShow: !sideShow, controlHide: sideShow }" @click.stop="handleSide"></button>
     </div>
     <div class="editPwd" v-if="editPwdShow">
       <div class="close"><span @click="handleDialog">&times;</span></div>
@@ -61,9 +61,10 @@
 </template>
 <script>
 import { mapState } from 'vuex'
-import { editPassword } from '@/api/user'
 export default {
   props: {
+    standalone: Boolean,
+    backTo: { type: String, default: '' },
     sideList: {
       type: Array,
       default: () => [],
@@ -143,17 +144,28 @@ export default {
       },
     },
   },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this.escape, true)
+  },
   mounted() {
+    window.addEventListener('keydown', this.escape, true)
     if (this.sideList.length) {
       let _index = this.sideList.findIndex((item) => item.path === this.$route.path)
       this.pageActive = _index == -1 ? 0 : _index
     }
   },
   methods: {
+    escape(event) {
+      if (event.key === 'Escape' && this.maskShow) {
+        event.stopPropagation()
+        this.handleDialog()
+        this.$refs.control?.focus({ preventScroll: true })
+      }
+    },
     handleSubmit() {
       this.$refs.ruleForm.validate((valid) => {
         if (valid) {
-          editPassword({ ...this.ruleForm }).then((res) => {
+          import('@/api/user').then(api => api.editPassword({ ...this.ruleForm })).then(() => {
             this.$message.success('修改成功')
             this.handleLogout()
           })
@@ -177,15 +189,16 @@ export default {
       }
       if (index === 1) {
         this.handleDialog()
-        this.$router.push({ path: '/sysuser' })
+        if (this.$route.path !== '/sysuser') this.$router.push({ path: '/sysuser' })
       }
     },
     handleSideItem(obj, index) {
       this.pageActive = index
       this.handleDialog()
+      if (this.$route.path === obj.path) return
       this.$router.replace({
         path: obj.path,
-        query: {
+        query: obj.query || {
           id: this.$route.query.id,
           projectName: this.$route.query.projectName,
         },
@@ -198,14 +211,15 @@ export default {
     },
     handleSide() {
       this.sideShow = !this.sideShow
-      this.maskShow = !this.maskShow
+      this.maskShow = this.sideShow
       if (this.editPwdShow) {
         this.editPwdShow = false
       }
     },
     handleBack() {
       this.handleDialog()
-      this.$router.back()
+      if (this.backTo) this.$router.replace(this.backTo)
+      else this.$router.back()
     },
     clearForm() {
       this.ruleForm = {
@@ -393,6 +407,7 @@ export default {
     z-index: 2023;
     transition: all 0.3s;
     padding: 5px;
+    .back, .control { display: block; border: 0; padding: 0; background-color: transparent; }
     .control {
       position: absolute;
       cursor: pointer;

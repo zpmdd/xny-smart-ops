@@ -31,6 +31,7 @@
 </template>
 
 <script>
+import { apiBase } from '@/utils/apiBase'
 import htmlFontSize from '@/utils/htmlFontSize.js'
 export default {
   mixins: [htmlFontSize],
@@ -120,7 +121,7 @@ export default {
     // 获取验证码
     getCode() {
       this.imgKey = Math.random()
-      this.codeUrl = process.env.VUE_APP_BASE_API + '/login/captcha?' + this.imgKey
+      this.codeUrl = apiBase + '/login/captcha?' + this.imgKey
     },
   },
 }

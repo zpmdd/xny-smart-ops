@@ -52,5 +52,6 @@ html:has(.overview-screen) {
     font-size: 16px;
   }
   a:focus-visible, button:focus-visible { outline: 2px solid #8ceaff; outline-offset: 2px; }
+  .overview-status { font-size: 16px; text-align: center; color: #b4d3e2; margin-top: 4px; }
 }
 </style>

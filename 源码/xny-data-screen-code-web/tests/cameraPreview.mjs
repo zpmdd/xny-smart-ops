@@ -84,12 +84,18 @@ const lookup = fixture({
   getInfo: async () => ezInfo,
   observeMessage(id, notify) { sdkMessage = notify; return () => {} },
 })
+delete process.env.VUE_APP_VIDEO_DEVICE_INFO_URL
+await lookup.preview.open()
+sdkMessage('设备不在线')
+assert.equal(requests.length, 0)
+await lookup.preview.close()
+process.env.VUE_APP_VIDEO_DEVICE_INFO_URL = 'http://127.0.0.1:28189/video/device-info'
 await lookup.preview.open()
 const quotaHint = { isConnected: true, textContent: '设备不在线' }
 sdkMessage(quotaHint.textContent, quotaHint)
 sdkMessage('设备不在线')
 assert.equal(requests.length, 1)
-assert.equal(requests[0].url, 'https://open.ys7.com/api/lapp/device/info')
+assert.equal(requests[0].url, 'http://127.0.0.1:28189/video/device-info')
 assert.equal(requests[0].options.body.get('deviceSerial'), 'TEST00001')
 assert.equal(requests[0].options.redirect, 'error')
 reply.resolve({ json: async () => ({ code: '10026', msg: 'fixture-private' }) })

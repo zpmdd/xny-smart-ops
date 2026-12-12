@@ -1,16 +1,18 @@
 import axios from 'axios'
+import { apiBase } from './apiBase'
 import store from '../store'
 import * as FileSaver from 'file-saver'
 import { MessageBox, Message } from 'element-ui'
 export const exportData = (url, param) => {
   let config = {
+    baseURL: apiBase,
     responseType: 'blob',
     headers: {
       'c-type': 'pc_front',
       'ies-token': store.getters.token
     }
   }
-  axios.post(`${process.env.VUE_APP_BASE_API}${url}`, param, config).then(res => {
+  axios.post(url, param, config).then(res => {
     const blob = new Blob([res.data]) // 创建一个类文件对象：Blob 对象表示一个不可变的、原始数据的类文件对象
     // URL.createObjectURL(object) 表示生成一个 File 对象或 Blob 对象
     const url = window.URL.createObjectURL(blob)
@@ -27,6 +29,7 @@ export const exportData = (url, param) => {
 
 export const exportData1 = (url, param, method, name) => {
   let config = {
+    baseURL: apiBase,
     responseType: 'blob',
     headers: {
       "c-type": "pc_front",
@@ -35,7 +38,7 @@ export const exportData1 = (url, param, method, name) => {
   }
   if (method == 'get') {
     axios({
-      url: `${process.env.VUE_APP_BASE_API}${url}`,
+      url,
       data: param,
       ...config
     }).then(response => {
@@ -59,7 +62,7 @@ export const exportData1 = (url, param, method, name) => {
     return
   }
   axios({
-    url: `${process.env.VUE_APP_BASE_API}${url}`,
+    url,
     method: 'POST',
     data: param,
     ...config

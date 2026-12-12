@@ -23,10 +23,7 @@ export const constantRoutes = [
     component: Layout,
     redirect: '/country',
     children: [
-      ...overviewRoutes.map(route => route.name === 'province' ? {
-        ...route,
-        props: { permittedProjects: () => import('@/api/mapData').then(api => api.listProject({ provinceCode: '610000' })) },
-      } : route),
+      ...overviewRoutes,
       {
         path: '/fbsgf',
         component: () => import('@/page/fbsgf/index'),
@@ -172,6 +169,13 @@ const createRouter = () =>
   })
 
 const router = createRouter()
+
+router.beforeEach((to, from, next) => {
+  if (String(to.query.id) === '7' && to.matched.some(record => record.name === 'jzsgf')) {
+    const page = to.name === 'jzsgfInverterMonitoring' ? '/weijiazhuang/inverterMonitoring' : '/weijiazhuang'
+    next({ path: page, replace: true })
+  } else next()
+})
 
 // Detail see: https://github.com/vuejs/vue-router/issues/1234#issuecomment-357941465
 export function resetRouter() {

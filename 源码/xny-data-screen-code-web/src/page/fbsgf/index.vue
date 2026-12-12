@@ -23,6 +23,10 @@ export default {
           label: '逆变器监测',
           path: '/fbsgf/inverterMonitoring',
         },
+        {
+          label: '清洗设备',
+          path: '/fbsgf/clear',
+        },
         // {
         //   label: '数据统计',
         //   path: '/fbsgf/dataStatistics',

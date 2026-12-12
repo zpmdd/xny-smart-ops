@@ -1,41 +1,29 @@
 <template>
-    <div class="jzsgf-detail">
-      <Side :sideList="sideList" :projectName="projectName" :slideActive.sync="slideActive"></Side>
-      <router-view></router-view>
-    </div>
-  </template>
-  <script>
-  const Side = () => import('@/components/Side')
-  export default {
-    data() {
-      return {
-        projectName: '',
-        sideList: [
-          {
-            label: '全局总览',
-            path: '/jzsgf/pvGlobalOverview',
-          },
-          {
-            label: '逆变器监测',
-            path: '/jzsgf/inverterMonitoring',
-          },
-          // {
-          //   label: '数据统计',
-          //   path: '/jzsgf/dataStatistics',
-          // },
-        ],
-        slideActive: 0,
-      }
+  <div class="jzsgf-detail">
+    <Side :sideList="sideList" :projectName="projectName" :slideActive="slideActive"
+      :standalone="standalone" :backTo="weijiazhuang ? '/province' : ''" />
+    <router-view :key="$route.path"></router-view>
+  </div>
+</template>
+<script>
+const Side = () => import('@/components/Side')
+export default {
+  components: { Side },
+  props: { weijiazhuang: Boolean },
+  computed: {
+    projectName() { return this.weijiazhuang ? '韦家庄光伏电站' : this.$route.query.projectName },
+    standalone() { return this.$route.matched.some(record => record.meta.standalone) },
+    sideList() {
+      const root = this.weijiazhuang ? '/weijiazhuang' : '/jzsgf'
+      return [
+        { label: '全局总览', path: this.weijiazhuang ? root : root + '/pvGlobalOverview' },
+        { label: '逆变器监测', path: root + '/inverterMonitoring' },
+      ]
     },
-  created() {
-    this.projectName = this.$route.query.projectName
+    slideActive() { return this.sideList.findIndex(item => item.path === this.$route.path) },
   },
-    components: { Side },
-  }
-  </script>
-  <style lang="scss" scoped>
-  .jzsgf-detail {
-    height: 100%;
-  }
-  </style>
-  
+}
+</script>
+<style lang="scss" scoped>
+.jzsgf-detail { height: 100%; }
+</style>

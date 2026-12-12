@@ -1,4 +1,5 @@
-import { login, logout, getInfo, getInfoDetail, getPermsTree } from '@/api/user'
+import { indexGrantedMenus } from './menuIndex.mjs'
+import { login, getPermsTree } from '@/api/user'
 import { getToken, setToken, removeToken, getLoginId, setLoginId, removeLoginId, getName, setName, removeName, getAccount, setAccount, removeAccount } from '@/utils/auth'
 import router, { resetRouter } from '@/router'
 
@@ -8,6 +9,7 @@ const state = {
   avatar: '',
   introduction: '',
   roles: [],
+  menuIds: [],
   userName: getName(),
   loginId: getLoginId(),
   account: getAccount(),
@@ -15,6 +17,10 @@ const state = {
 
 const mutations = {
   SET_TOKEN: (state, token) => {
+    if (state.token !== token) {
+      state.roles = []
+      state.menuIds = []
+    }
     state.token = token
   },
   SET_LOGINID: (state, id) => {
@@ -29,8 +35,9 @@ const mutations = {
   SET_AVATAR: (state, avatar) => {
     state.avatar = avatar
   },
-  SET_ROLES: (state, roles) => {
+  SET_MENUS: (state, { roles, menuIds }) => {
     state.roles = roles
+    state.menuIds = menuIds
   },
   SET_ACCOUNT: (state, account) => {
     state.account = account
@@ -74,19 +81,9 @@ const actions = {
       }
       getPermsTree(params)
         .then((res) => {
-          const { data } = res
-          let arr = []
-          formatArr(data)
-          function formatArr(list) {
-            list.forEach((item) => {
-              arr.push(item.permsFlag)
-              if (item.children && item.children.length) {
-                formatArr(item.children)
-              }
-            })
-          }
-          commit('SET_ROLES', arr)
-          resolve(arr)
+          const menus = indexGrantedMenus(res.data)
+          commit('SET_MENUS', menus)
+          resolve(menus.roles)
         })
         .catch((error) => {
           reject(error)
@@ -95,8 +92,8 @@ const actions = {
   },
 
   // user logout
-  logout({ commit, state, dispatch }) {
-    return new Promise((resolve, reject) => {
+  logout({ commit }) {
+    return new Promise((resolve) => {
       commit('SET_TOKEN', '')
       commit('SET_LOGINID', '')
       commit('SET_NAME', '')

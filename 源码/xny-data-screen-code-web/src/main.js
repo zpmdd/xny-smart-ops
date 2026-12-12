@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import App from './App.vue'
+import './board'
 import router from './router'
 import store from './store'
 import vueBus from '@/utils/vueBus'

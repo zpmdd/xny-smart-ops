@@ -85,10 +85,15 @@ npm run build:test
 
 ### 三页大屏
 
-使用 Node 16 运行 `node tests/overview.mjs` 校验电量、功率和跨日结算。`npm run build:overview` 生成可单独用静态 HTTP 服务打开的三页版本。`npm run build:prod` 使用原系统登录和权限。现场航拍图由维护方放在 `src/assets/private/weijiazhuang.jpg`，开发副本缺少该文件时沿用原光伏背景。
+全国和陕西通过同源 `/api/mapData/liveOverview` 按登录账号的项目名册汇总。全国读取全部授权项目，陕西使用省行政编码筛选。标准云表按物理计量点去重，集中式场站总表优先，统计期采用北京时间。日、月表缺报时显示有读数的部分。储能充放和充电桩各自统计累计电量，历史抄表在对应指标名称中显示日期。
 
-韦家庄项目简介的负责人和联系电话分别通过本地构建变量 `VUE_APP_WEIJIAZHUANG_CONTACT` 和 `VUE_APP_WEIJIAZHUANG_PHONE` 提供。
-韦家庄经核对的指标由本地构建变量 `VUE_APP_WEIJIAZHUANG_TOTALS` 提供，格式为包含 `generation`、`revenue`、`month`、`monthRevenue`、`year`、`yearRevenue`、`safetyDays`、`annualHours`、`co2Reduction`、`coalSavings` 的 JSON 对象。发电量用万 kWh，收益用万元，减排和节煤用万吨。
+数据库电表按主接口的 `asOf` 判断统计期。独立采集场站按本次授权遥测响应的 `serverTime` 判断业务日期，以同一响应的 `receivedAt` 判断读数归属，口径与场站详情一致。各来源跨日时，日、月汇总取当前授权且已接入的发电来源中最新的业务日、月，其他期间的电量按缺测处理。累计电量及其估算收益仍按各站有效累计读数计算。
+
+主站从工作目录的 `overview-projects.json` 读取特殊计量配置，可用 `screen.overview.catalog` 指定路径。JSON 以项目 ID 为键。常规云表和有明确映射的储充读数自动纳入。按场站资料配置 `capacityMW` 和每千瓦时参考电价 `tariff`。南瑞全站表使用 `stationDeviceId` 与经核对的 `stationUnit`，独立网关使用同源 `telemetryKey` 和 `telemetryStation`，储充站总表可指定 `flowDeviceId`。项目档案优先使用主库设备，独立网关项目尚无主库设备时读取其点表登记数。陕西地图的韦家庄卡片与椿丰共用联系人。仅能查看韦家庄的账号使用本站受权限保护的联系人配置。
+
+韦家庄的全局总览和逆变器监测复用集中式光伏的页面和侧栏。升压站当日功率和日电量按北京时间逐小时取末次有效读数，缺报保留断点。收益按椿丰大屏参考电价估算，月、年电量在基数所属周期内按历史展示值加累计表增量，跨期读取新一期电表。设备完好率和告警次数取自光伏一区有效快照。逆变器监测按光伏一区的九个子阵展示快照，工具栏可查看两个采集通道的原始点位。
+
+使用 Node 16 运行 `node tests/overview.mjs` 校验项目权限范围、来源、零值、缺数和跨日显示。`npm run build:prod` 构建正式大屏。`npm run build:overview` 构建三页入口，须部署在提供同源登录和数据接口的站点。现场航拍图使用维护方提供的 `src/assets/private/weijiazhuang.jpg`。
 
 维护已有站点时，先保存线上原始大屏目录。运行 `python3 scripts/compose-screen-release.py 原始大屏目录 dist 新目录`，三个目标页、原集中式光伏总览和带智能监控的分布式光伏总览使用同一构建，原场站继续读取原接口，其余路由继续加载原有资源。后续重复发布仍以留存的原始 Vue CLI 入口作为第一个参数。
 

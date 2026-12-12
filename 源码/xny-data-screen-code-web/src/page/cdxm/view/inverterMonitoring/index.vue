@@ -3,7 +3,7 @@
     <MyHeader></MyHeader>
     <div class="view-container">
       <div class="topInfo-content">
-        <div class="topInfo-item" v-for="(item, index) in topInfo.childs || []" :key="index" @click="handleTopInfo(item)">
+        <div class="topInfo-item" :class="{ 'charge-link': item.value === '充电管理平台' }" v-for="(item, index) in topInfo.childs || []" :key="index" @click="handleTopInfo(item)">
           <div class="value">
             {{ item.value }} <span class="unit" v-if="item.unit">{{ item.unit || '' }}</span>
             <span class="router-icon" v-if="item.path"></span>
@@ -73,20 +73,18 @@ export default {
     })
   },
   methods: {
-    handleTopInfo(obj){
-      if(obj.value==='充电管理平台'){
-        window.open(process.env.VUE_APP_CHARGE_MANAGEMENT)
+    handleTopInfo(item) {
+      if (item.value === '充电管理平台' && process.env.VUE_APP_CHARGE_MANAGEMENT) {
+        window.open(process.env.VUE_APP_CHARGE_MANAGEMENT, '_blank', 'noopener,noreferrer')
       }
     },
     initData() {
       pilesMonitor().then((res) => {
         let data = res.data
         this.topInfo = data.topInfo || {}
-        this.topInfo.childs.push({
-          label: '点击前往',
-          value: '充电管理平台',
-          path: '/',
-        })
+        if (process.env.VUE_APP_CHARGE_MANAGEMENT) {
+          this.topInfo.childs.push({ label: '点击前往', value: '充电管理平台', path: '/' })
+        }
         this.runningMonitor = data.runningMonitor || {}
         this.chart1Data = data.chartList[0]
         this.chart1Data.childs[0].style = '1'
@@ -206,7 +204,7 @@ export default {
           background-image: url('~@/assets/img/common/bg_energy_equipment0509.png');
         }
       }
-      &:last-child {
+      &.charge-link {
         cursor: pointer;
         .value {
           padding-top: 20px;

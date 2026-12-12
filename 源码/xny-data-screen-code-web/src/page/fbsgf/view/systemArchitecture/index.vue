@@ -1,410 +1,101 @@
 <template>
-  <div class="fbsgf-systemArchitecture view">
-    <MyHeader></MyHeader>
-    <div class="view-container">
-      <div class="l">
-        <TextTittle :label="inverterDeviceData.label || ''"></TextTittle>
-        <div class="inverterDeviceData-content">
-          <div class="inverterDeviceData-item" v-for="(item, index) in inverterDeviceData.childs || []" :key="index">
-            <div class="label">{{ item.label }}{{ item.unit ? '/' + item.unit : '' }}</div>
-            <div class="value">{{ item.value }}</div>
-          </div>
+  <screen-board page="09" :project="$route.query.projectName || '分布式光伏'">
+    <p v-if="message" class="notice">{{ message }}</p>
+    <main class="stage system" :class="{ 'pause-schematic': !playing }">
+      <div class="stack">
+        <metric-card label="逆变器设备数据"><metric-rows :items="d.inverterDeviceData?.childs" /></metric-card>
+        <metric-card label="储能设备数据" class="storagedata">
+          <router-link v-if="allowed" slot="total" class="btn" to="/cnxm/deviceMonitor">
+            储能监测
+            <energy-icon name="next" />
+          </router-link>
+          <metric-rows class="tgroup" :items="d.storageDeviceData?.childs" />
+          <metric-rows :items="d.electricData?.childs" />
+        </metric-card>
+      </div>
+      <div class="wiring">
+        <img src="@/assets/img/fbsgf/bg_psad03.png" alt="市电进线、逆变器与储能并网和离网回路" />
+        <div class="wiringHead">
+          <b>
+            <energy-icon name="connect" />
+            光储充系统架构
+          </b>
+          逆变器与储能回路
         </div>
-        <TextTittle :label="storageDeviceData.label || ''"></TextTittle>
-        <div class="storageDeviceData-content">
-          <div class="storageDeviceData-item" v-for="(item, index) in storageDeviceData.childs || []" :key="index">
-            <div class="icon" :style="{ backgroundImage: `url(${projectIcons.fbsgf.storageDeviceData[index % 2]})` }"></div>
-            <div class="value">{{ item.value }}</div>
-            <div class="label">{{ item.label }}{{ item.unit ? `(${item.unit})` : '' }}</div>
-          </div>
+        <div class="sketch-control">
+          <span>线路示意 · 不表示实时潮流</span>
+          <button class="btn" @click="playing = !playing">{{ playing ? '暂停示意' : '播放示意' }}</button>
         </div>
-        <div class="devOpsData-content">
-          <div class="devOpsData-item" v-for="(item, index) in electricData.childs || []" :key="index">
-            <div class="label">{{ item.label }}{{ item.unit ? `(${item.unit})` : '' }}</div>
-            <div class="value">
-              <span> {{ item.value }}</span>
-            </div>
+        <div class="sketch-lines" aria-hidden="true">
+          <i
+            v-for="(x, i) in paths"
+            :key="i"
+            :style="{
+              left: x - 512 + 'px',
+              top: i >= 8 ? '235px' : '403px',
+              '--travel': i === 9 ? '107px' : '123px',
+              animationDelay: -(i % 3) * 0.6 + 's',
+            }"
+          ></i>
+        </div>
+        <div class="wiringData" v-if="matrix.length">
+          <div v-for="(h, j) in columns.slice(0, 8)" :key="j" class="circuit" :style="{ left: locations[j] + 'px' }">
+            <h3 :title="h.value">{{ String(h.value || '—').replace(/(.+)逆变器$/, '$1\n逆变器') }}</h3>
+            <metric-value v-for="(row, k) in matrix.slice(1)" :key="k" :value="row[j + offset]?.value" :digits="k === 0 ? 1 : 2" quiet />
           </div>
+          <div class="circuit unitcol">
+            <h3>监测量</h3>
+            <span v-for="(row, k) in matrix.slice(1)" :key="k">{{ offset ? row[0]?.value : ['I (A)', 'P (kW)', 'COS'][k] }}</span>
+          </div>
+          <component :is="allowed ? 'router-link' : 'div'" class="toBattery" to="/cnxm/deviceMonitor">
+            储能蓄电池
+            <br />
+            <span class="chip">
+              {{ d.storageStatus || '—' }}
+              <energy-icon v-if="allowed" name="next" />
+            </span>
+            <small v-if="checkStatus" class="warn">功率为零 · 状态待核</small>
+          </component>
+        </div>
+        <div class="more-circuits" v-if="columns.length > 8">
+          <p v-for="(c, j) in columns.slice(8)" :key="j">
+            {{ c.value }}&emsp;
+            <span v-for="(r, i) in matrix.slice(1)" :key="i">{{ r[0]?.value }} {{ r[j + 8 + offset]?.value }}&emsp;</span>
+          </p>
         </div>
       </div>
-      <div class="r">
-        <div class="system-img">
-          <div class="perpendicular" v-for="item in 10" :key="item"></div>
-        </div>
-        <div class="table-content">
-          <div class="table-view">
-            <div class="table-head">
-              <div class="table-head-cell" v-for="(item, index) in realTimeData[0] || []" :key="index">
-                {{ item.value }}
-              </div>
-            </div>
-            <div class="tabel-body">
-              <div class="table-body-row" v-for="(item, index) in realTimeData.slice(1) || []" :key="index">
-                <div class="table-body-cell" v-for="(item1, index1) in item" :key="index1">
-                  {{ item1.value }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="storageStatus">
-            <div class="label">储能蓄电池</div>
-            <div class="value">
-              <div><div></div></div>
-              {{ storageStatus || '' }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    </main>
+  </screen-board>
 </template>
 <script>
-import icons from '@/utils/icons.js'
-import { systemArchitecture } from '@/api/fbsgf.js'
+import feed from '@/board/feed'
+import { systemArchitecture } from '@/api/fbsgf'
 export default {
-  data() {
-    return {
-      projectIcons: icons,
-
-      // 逆变器设备数据
-      inverterDeviceData: {},
-      //   储能设备数据
-      storageDeviceData: {},
-      //   表格数据
-      realTimeData: [],
-      //   电池状态
-      storageStatus: '',
-
-      electricData: {},
-    }
-  },
-  created() {
-    this.initData()
-  },
-  mounted() {
-    this.$bus.$on('refreshData', () => {
-      this.initData()
-    })
-  },
-  methods: {
-    initData() {
-      systemArchitecture().then((res) => {
-        let data = res.data
-        this.inverterDeviceData = data.inverterDeviceData || {}
-        this.storageDeviceData = data.storageDeviceData || {}
-        this.realTimeData = data.realTimeData || []
-        this.storageStatus = data.storageStatus || ''
-        this.electricData = data.electricData || {}
-      })
+  mixins: [feed(systemArchitecture)],
+  data: () => ({
+    playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+    locations: [47, 178, 309, 439, 570, 819, 949, 1080],
+    paths: [560, 691, 822, 952, 1083, 1332, 1462, 1593, 1665, 1688],
+  }),
+  computed: {
+    allowed() {
+      return this.$store.state.user.menuIds.includes('10300')
     },
-  },
-  beforeDestroy() {
-    this.$bus.$off('refreshData')
+    checkStatus() {
+      const power = this.d.electricData?.childs?.find((item) => /储能有功功率/.test(item.label))
+      return (
+        /放电中|充电中/.test(this.d.storageStatus) && power?.value != null && String(power.value).trim() !== '' && Number(power.value) === 0
+      )
+    },
+    matrix() {
+      return this.d.realTimeData || []
+    },
+    offset() {
+      return !this.matrix[0]?.[0]?.value || /^(I|电流|监测量)/.test(this.matrix[1]?.[0]?.value || '') ? 1 : 0
+    },
+    columns() {
+      return (this.matrix[0] || []).slice(this.offset)
+    },
   },
 }
 </script>
-<style lang="scss" scoped>
-@keyframes perpendicular {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-120px);
-  }
-}
-@keyframes perpendicular1 {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-110px);
-  }
-}
-.fbsgf-systemArchitecture {
-  .view-container {
-    display: flex;
-    justify-content: space-between;
-    .l {
-      width: 420px;
-      .title-comtainer {
-        &:nth-child(3) {
-          margin-top: 26px;
-        }
-      }
-      .inverterDeviceData-content {
-        display: flex;
-        flex-wrap: wrap;
-        margin-top: 16px;
-        .inverterDeviceData-item {
-          width: 210px;
-          height: 101px;
-          padding-top: 20px;
-          text-align: center;
-          background-repeat: no-repeat;
-          background-size: 100% 100%;
-          background-image: url('~@/assets/img/common/bg_nationwide05.png');
-          .label {
-            font-size: 16px;
-            color: #00ddff;
-          }
-          .value {
-            margin-top: 10px;
-            font-size: 24px;
-            font-weight: bold;
-            background: linear-gradient(0deg, #68d9ea 0.4150390625%, #fff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-          }
-        }
-      }
-      .storageDeviceData-content {
-        display: flex;
-        justify-content: space-around;
-        text-align: center;
-        // margin-top: 10px;
-        .storageDeviceData-item {
-          .icon {
-            height: 122px;
-            width: 122px;
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
-            margin: -12px auto 0;
-          }
-          .label {
-            // margin-top: -6px;
-            font-size: 14px;
-            color: #ffffff;
-          }
-          .value {
-            margin-top: -13px;
-            font-size: 32px;
-            font-weight: bold;
-            text-shadow: 0px 6px 0px rgba(43, 159, 214, 0.2);
-            background: linear-gradient(0deg, #68d9ea 0.4150390625%, #fff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-          }
-        }
-      }
-      .devOpsData-content {
-        margin-top: 13px;
-        overflow: hidden;
-        .devOpsData-item {
-          width: 420px;
-          height: 61px;
-          margin-top: 2px;
-          background-size: 100% 100%;
-          background-repeat: no-repeat;
-          background-image: url('~@/assets/img/common/bg_nationwide04.png');
-          &:first-child {
-            margin-top: 0;
-          }
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding-left: 67px;
-          .label {
-            font-size: 16px;
-            font-weight: bold;
-            color: #eef3ff;
-            width: 140px;
-          }
-          .value {
-            width: 172px;
-            text-align: center;
-            span {
-              font-size: 28px;
-              font-weight: bold;
-              background: linear-gradient(0deg, #8fb9f7 0%, rgba(255, 255, 255, 0.87) 100%);
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
-            }
-          }
-        }
-      }
-    }
-    .r {
-      width: 1390px;
-      .system-img {
-        width: 1353px;
-        height: 667px;
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        background-image: url('~@/assets/img/fbsgf/bg_psad03.png');
-        position: relative;
-        .perpendicular {
-          position: absolute;
-          width: 7px;
-          height: 36px;
-          background-color: #ffda0f;
-          top: 510px;
-          animation: perpendicular 4s linear infinite;
-          &:nth-child(1) {
-            left: 45px;
-          }
-          &:nth-child(2) {
-            left: 176px;
-          }
-          &:nth-child(3) {
-            left: 307px;
-          }
-          &:nth-child(4) {
-            left: 437px;
-          }
-          &:nth-child(5) {
-            left: 568px;
-          }
-          &:nth-child(6) {
-            left: 817px;
-          }
-          &:nth-child(7) {
-            left: 947px;
-          }
-          &:nth-child(8) {
-            left: 1078px;
-          }
-          &:nth-child(9) {
-            left: 1150px;
-            top: 340px;
-          }
-          &:nth-child(10) {
-            left: 1173px;
-            top: 330px;
-            animation: perpendicular1 3s linear infinite;
-          }
-        }
-      }
-      .table-content {
-        display: flex;
-        justify-content: space-between;
-        .table-view {
-          background: linear-gradient(90deg, rgba(14, 33, 61, 0) 0%, rgba(14, 33, 61, 0.7) 50%, rgba(14, 33, 61, 0) 100%);
-          width: 1190px;
-        }
-        .storageStatus {
-          text-align: center;
-          width: 200px;
-          margin-top: 22px;
-          .label {
-            font-size: 16px;
-            color: #00ffff;
-          }
-          .value {
-            color: #ffe0df;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            margin-top: 10px;
-            margin-left: 28px;
-            justify-content: center;
-            & > div {
-              width: 16px;
-              height: 16px;
-              margin-left: -20px;
-              background: rgba(255, 0, 0, 0.33);
-              border-radius: 50%;
-              margin-right: 8px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              & > div {
-                width: 7px;
-                height: 7px;
-                background-color: #ff0000;
-                border-radius: 50%;
-              }
-            }
-          }
-        }
-        .table-head {
-          margin-top: 20px;
-          display: flex;
-          .table-head-cell {
-            color: #00ffff;
-            font-size: 16px;
-            width: 120px;
-            padding: 0 4px;
-            word-break: break-all;
-            text-align: center;
-            &:first-child {
-              width: 0;
-              padding: 0;
-            }
-            &:nth-child(4) {
-              margin-left: 10px;
-            }
-            &:nth-child(5) {
-              margin-left: 16px;
-            }
-            &:nth-child(6) {
-              margin-left: 16px;
-            }
-            &:nth-child(7) {
-              margin-left: 126px;
-            }
-            &:nth-child(8) {
-              margin-left: 10px;
-            }
-            &:nth-child(9) {
-              margin-left: 10px;
-            }
-          }
-        }
-        .tabel-body {
-          margin-top: 20px;
-          .table-body-row {
-            display: flex;
-            min-height: 48px;
-            border: 1px solid;
-            border-image: linear-gradient(to right, rgba(#51c8ff, 0) 0%, rgba(#51c8ff, 0.8) 50%, rgba(#51c8ff, 0)) 1;
-            border-left: none;
-            border-right: none;
-            border-top: none;
-            &:first-child {
-              border-top: 1px solid;
-              border-image: linear-gradient(to right, rgba(#51c8ff, 0) 0%, rgba(#51c8ff, 0.8) 50%, rgba(#51c8ff, 0)) 1;
-            }
-            .table-body-cell {
-              font-size: 16px;
-              color: #00ffff;
-              width: 120px;
-              word-break: break-all;
-              padding: 0 4px;
-              text-align: center;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              &:first-child {
-                font-size: 14px;
-                width: 48px;
-                padding: 0;
-              }
-              &:nth-child(2) {
-                width: 72px;
-              }
-              &:nth-child(4) {
-                margin-left: 10px;
-              }
-              &:nth-child(5) {
-                margin-left: 16px;
-              }
-              &:nth-child(6) {
-                margin-left: 16px;
-              }
-              &:nth-child(7) {
-                margin-left: 126px;
-              }
-              &:nth-child(8) {
-                margin-left: 10px;
-              }
-              &:nth-child(9) {
-                margin-left: 10px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-</style>

@@ -53,10 +53,12 @@ function observeSdkMessage(id, notify) {
 }
 
 async function deviceInfo(url, token, signal) {
+  const endpoint = process.env.VUE_APP_VIDEO_DEVICE_INFO_URL
+  if (!endpoint) return
   const stream = new URL(url)
   const serial = stream.pathname.split('/')[1]
   if (stream.protocol !== 'ezopen:' || stream.hostname !== 'open.ys7.com' || !/^[A-Za-z0-9]{7,16}$/.test(serial)) return
-  const response = await fetch('https://open.ys7.com/api/lapp/device/info', {
+  const response = await fetch(endpoint, {
     method: 'POST', body: new URLSearchParams({ deviceSerial: serial, accessToken: token }),
     signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
   })

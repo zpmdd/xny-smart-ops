@@ -2,8 +2,11 @@
 ;(function () {
   const entries = /* BUILD_ENTRIES */ []
   // Keep updated PV overview pages and their default redirects on the new entry.
-  const overviewRoutes = ['', '/', '/country', '/province', '/weijiazhuang', '/jzsgf', '/jzsgf/pvGlobalOverview', '/fbsgf', '/fbsgf/pvGlobalOverview']
-  const overviewPath = () => overviewRoutes.includes(location.hash.slice(1).split('?')[0])
+  const overviewRoutes = ['', '/', '/country', '/province', '/weijiazhuang', '/weijiazhuang/inverterMonitoring', '/jzsgf', '/jzsgf/pvGlobalOverview', '/fbsgf', '/fbsgf/pvGlobalOverview']
+  const overviewPath = () => {
+    const [path, query] = location.hash.slice(1).split('?')
+    return overviewRoutes.includes(path) || (path.startsWith('/jzsgf/') && new URLSearchParams(query).get('id') === '7')
+  }
   const useOverview = overviewPath()
   let switching = false
   function switchEntry() {
