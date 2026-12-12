@@ -1,6 +1,6 @@
 <template>
   <screen-board page="14" :project="$route.query.projectName || '风电项目'">
-    <span slot="tools" class="chip warn">模拟明细 · 不用于现场判断</span>
+    <span slot="tools" class="chip warn">模拟数据</span>
     <p v-if="message" class="notice">{{ message }}</p>
     <main class="stage windgrid">
       <div class="card"><metric-rows horizontal :items="d.topInfo?.childs" /></div>

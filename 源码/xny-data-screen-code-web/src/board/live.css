@@ -106,7 +106,6 @@
 .energy-board .project .profile-data dt {
   color: var(--soft);
 }
-.energy-board .placard small,
 .energy-board .placard strong {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -193,10 +192,8 @@
     .p-side,
     .prov-count,
     .p-flows,
-    .map-foot,
     .sea-inset,
     .focus-pin,
-    .orbit-hint,
     .orient,
     .nav
   ) {
@@ -212,10 +209,8 @@
     .p-side,
     .prov-count,
     .p-flows,
-    .map-foot,
     .sea-inset,
     .focus-pin,
-    .orbit-hint,
     .orient,
     .nav
   ) {
@@ -472,10 +467,8 @@
 .energy-board .charge-total .metrics p {
   white-space: nowrap;
 }
-.energy-board .sketch-control .btn {
-  font-size: 16px;
-}
 .energy-board .d-id select {
+  min-width: 0;
   font-size: 16px;
   color: white;
   background: #113451;

@@ -12,7 +12,7 @@
               {{ m.childs[0]?.value }}
               <energy-icon name="next" />
             </button>
-            <small>{{ online.length ? '当前列表显示 ' + online.length + ' 项' : '暂无在线设备信息' }}</small>
+            <small v-if="!online.length">暂无在线设备信息</small>
             <details v-if="offline.length">
               <summary>长期离线设备（{{ offline.length }}）</summary>
               <div v-for="(m, i) in offline" :key="i">
@@ -39,10 +39,9 @@
             <b :style="{ width: Math.hypot(w, h) + 'px', transform: 'translateX(-50%) rotate(' + Math.atan2(h, w) + 'rad)' }"></b>
           </i>
         </div>
-        <div v-if="working" class="sketch-control">
-          <span>屋面清洗示意 · 非实时轨迹</span>
-          <button class="btn" @click="playing = !playing">{{ playing ? '暂停示意' : '播放示意' }}</button>
-        </div>
+        <button v-if="working" class="btn sketch-control" @click="playing = !playing">
+          {{ playing ? '暂停清洗示意' : '播放清洗示意' }}
+        </button>
       </div>
       <metric-card :label="detail[0]?.value || '清洗设备'" icon="robot" class="detailrobot">
         <span v-if="detail.length" slot="total" class="chip">{{ detail[3]?.value }}</span>

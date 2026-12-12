@@ -12,13 +12,10 @@
           <status-panel kind="weather" :group="d.envData" />
         </div>
         <div class="photo-caption">
-          <div>
-            <p>
-              <energy-icon name="place" />
-              陕西省 · {{ weijiazhuang ? '宝鸡' : '延安' }}市
-            </p>
-            <h3>{{ name }}</h3>
-          </div>
+          <h3>
+            <energy-icon name="place" />
+            {{ name }}
+          </h3>
           <router-link
             class="btn"
             :to="{ path: weijiazhuang ? '/weijiazhuang/inverterMonitoring' : '/jzsgf/inverterMonitoring', query: $route.query }"

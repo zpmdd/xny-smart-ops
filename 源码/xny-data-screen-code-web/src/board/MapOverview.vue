@@ -9,7 +9,6 @@
           <energy-icon name="layers" />
           陕西省项目分布&emsp;{{ filtered.length }} / {{ projects.length }}
         </span>
-        <span v-else>统计范围&emsp;全部授权项目</span>
         <button v-if="prov && filtered.length > 6" class="btn" @click="more">
           第 {{ offset + 1 }} / {{ Math.ceil(filtered.length / 6) }} 页&emsp;下一页
         </button>
@@ -24,9 +23,9 @@
           <energy-icon name="next" />
         </span>
       </button>
-      <main v-if="!prov" class="stage national-stage">
+      <main v-if="!prov" class="stage national-stage" aria-label="全国总览，统计全部授权项目">
         <div class="nat-stack">
-          <metric-card label="项目总数" unit="按类型">
+          <metric-card label="项目总数">
             <div class="typegrid">
               <div class="ring">
                 <span class="donut" :style="{ background: donut }"></span>
@@ -62,8 +61,7 @@
             <metric-value :value="entry.value" />
           </div>
         </section>
-        <div class="filters">
-          <span>地图项目类型</span>
+        <div class="filters" role="group" aria-label="按项目类型筛选地图">
           <button
             v-for="(label, i) in projectTypes"
             :key="i"
@@ -134,7 +132,7 @@
         </metric-card>
       </div>
       <template v-if="prov">
-        <div class="sites">
+        <div class="sites" role="group" aria-label="场站位置示意，选择场站查看资料">
           <button
             v-for="site in visibleSites"
             :key="site.project.id"
@@ -157,7 +155,6 @@
                 {{ site.primary }}
                 <energy-icon name="next" class="ic" />
               </strong>
-              <small :title="site.sub">{{ site.sub }}</small>
             </span>
           </button>
         </div>
@@ -171,12 +168,7 @@
             <metric-value :value="entry.value" />
           </div>
         </metric-card>
-        <div class="map-foot">
-          场站位置示意 · 点击模型查看资料
-          <br />
-          点下方图标筛选地图，右侧为全省统计
-        </div>
-        <section class="card prov-count" aria-label="按项目类型筛选地图">
+        <section class="card prov-count" aria-label="按项目类型筛选地图，右侧统计范围为全省">
           <button
             v-for="(item, i) in [totalItems, ...totalItems.childs]"
             :key="i"
@@ -346,7 +338,6 @@ export default {
           offline,
           img: project.station ? farm2 : [roof, farm, cell, ev, wind][k] || roof,
           primary: k === 1 ? project.projectName : type,
-          sub: k === 1 ? type : offline ? '发电量未接入' : project.projectName,
         }
       })
     },

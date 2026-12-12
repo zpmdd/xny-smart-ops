@@ -793,11 +793,6 @@
   gap: 12px;
   align-items: center;
 }
-.energy-board .filters > span {
-  font-size: 17px;
-  color: var(--mut);
-  margin-right: 8px;
-}
 .energy-board .filters button {
   border-radius: 5px;
   border: 1px solid #30536c;
@@ -904,10 +899,6 @@
 .energy-board .placard strong {
   font-size: 23px;
   letter-spacing: 0.5px;
-}
-.energy-board .placard small {
-  color: #c1d4e5;
-  font-size: 17px;
 }
 .energy-board .placard .ic {
   font-size: 16px;
@@ -1047,16 +1038,6 @@
   color: var(--gold);
   margin-left: 9px;
 }
-.energy-board .map-foot {
-  position: absolute;
-  left: 960px;
-  bottom: 171px;
-  width: 322px;
-  color: #a6c1d5;
-  font-size: 16px;
-  line-height: 1.65;
-  text-align: right;
-}
 @media (prefers-reduced-motion: reduce) {
   .energy-board * {
     transition: none !important;
@@ -1161,13 +1142,10 @@
   letter-spacing: 0.5px;
   text-shadow: 0 2px 8px #02172880;
 }
-.energy-board .photo-caption p {
-  color: var(--soft);
-  font-size: 18px;
-}
 .energy-board .photo-caption h3 {
-  font-size: 34px;
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   letter-spacing: 2px;
 }
 .energy-board .photo-caption .btn {
@@ -1628,6 +1606,8 @@
 }
 .energy-board .d-id {
   display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
   gap: 9px;
 }
 .energy-board .d-id b {
@@ -2889,10 +2869,6 @@
   letter-spacing: 1px;
   text-shadow: 0 2px 6px #001333, 0 0 15px #239ddf5c;
 }
-.energy-board .placard small {
-  color: #bdd9f2;
-  line-height: 1.35;
-}
 .energy-board .placard .ic {
   width: 19px;
   height: 19px;
@@ -2901,14 +2877,6 @@
 .energy-board .site:hover .placard,
 .energy-board .site:focus-visible .placard {
   filter: drop-shadow(0 0 7px #36bbf94c);
-}
-.energy-board .site.offline .placard small {
-  color: #ffe0ac;
-}
-.energy-board .map-foot {
-  font-size: 16px;
-  line-height: 1.74;
-  color: #a8c7df;
 }
 .energy-board .nat-stack .card {
   padding: 0 15px;
@@ -3130,15 +3098,7 @@
 .energy-board .photo-caption h3 {
   font-size: 35px;
   line-height: 1.3;
-  margin-top: 8px;
   text-shadow: 0 2px 10px #072449;
-}
-.energy-board .photo-caption p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #deecfb;
-  line-height: 1.3;
 }
 .energy-board .photo-caption .btn {
   height: 44px;
@@ -3198,14 +3158,7 @@
 .energy-board .deviceDetail {
   background: linear-gradient(105deg, #0c569152, #084b8059, transparent);
 }
-.energy-board .d-id small {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #c0dcef;
-  font-size: 18px;
-}
-.energy-board .d-id small .eg {
+.energy-board .d-id .eg {
   width: 28px;
   height: 28px;
 }
@@ -3730,7 +3683,6 @@
 .energy-board .earth,
 .energy-board .terrain-touch,
 .energy-board .orient,
-.energy-board .orbit-hint,
 .energy-board .sea-inset,
 .energy-board .region-name,
 .energy-board .focus-pin {
@@ -3801,18 +3753,6 @@
 .energy-board .regional .orient {
   top: 196px;
   left: 460px;
-}
-.energy-board .orbit-hint {
-  left: 471px;
-  top: 796px;
-  color: #a7cdea;
-  font-size: 16px;
-  letter-spacing: 0.75px;
-  line-height: 25px;
-}
-.energy-board .regional .orbit-hint {
-  top: 144px;
-  left: 44px;
 }
 .energy-board .region-name {
   display: inline-block;
@@ -5053,32 +4993,22 @@
 .energy-board .trend h2 .chart-key[aria-pressed='false'] .swatch {
   background: #648197 !important;
 }
-.energy-board .sketch-control {
-  display: flex;
-  gap: 18px;
-  color: #aed1e9;
-  align-items: center;
-  font-size: 17px;
-}
-.energy-board .sketch-control .btn {
-  min-width: 108px;
+.energy-board .btn.sketch-control {
+  position: absolute;
+  min-width: 132px;
   height: 38px;
   color: #cdf7ff;
   justify-content: center;
-  font-size: 17px;
+  font-size: 16px;
 }
 .energy-board .wiring .sketch-control {
-  position: absolute;
-  right: 26px;
-  top: 131px;
+  right: 24px;
+  top: 101px;
 }
 .energy-board .clean-motion .sketch-control {
-  position: absolute;
   bottom: 32px;
-  left: 662px;
-  padding: 11px 20px;
-  background: linear-gradient(100deg, #13467238, #0b2846a1);
-  border-top: 1px solid #69d9ff59;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .energy-board .sweep-paths,
 .energy-board .sketch-lines {

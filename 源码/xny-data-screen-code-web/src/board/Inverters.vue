@@ -22,7 +22,6 @@
       </div>
       <metric-card label="逆变器实时数据" class="matrix" :class="{ 'wide-matrix': headers.length > 10 }">
         <template #total>
-          <span>{{ headers.length }} 台设备&emsp;·&emsp;{{ rows.length }} 项指标</span>
           <span class="warn" v-if="offline">{{ offline }} 台离线</span>
           <button v-if="!distributed" type="button" class="btn" ref="picker" @click="choosing = true" aria-label="选择子阵">
             <energy-icon name="layers" />
@@ -44,7 +43,7 @@
           @blur="focused = false"
           @wheel.passive="scroll = false"
           @touchstart.passive="scroll = false"
-          aria-label="逆变器实时数据"
+          :aria-label="'逆变器实时数据，' + headers.length + ' 台设备，' + rows.length + ' 项指标'"
         >
           <table ref="matrixTable" class="data invtable" :style="{ minWidth: 260 + headers.length * 108 + 'px' }">
             <thead>

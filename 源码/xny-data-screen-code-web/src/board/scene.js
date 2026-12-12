@@ -22,8 +22,7 @@ const sceneHTML = (prov) => `<div class="terrain-host ${prov ? 'regional' : 'nat
 }三维地形">
  <div class="earth"></div><div class="geo-words" aria-hidden="true"></div>
  <div class="terrain-touch" role="group" tabindex="0" aria-label="三维地形，拖动旋转，双击复位。方向键调整，回车复位。"></div>
- <button type="button" class="orient" title="拖动地图调整视角，双击地图或点击指南针复位" aria-label="复位地图视角"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#0c325873" stroke="#86c9f866"/><circle cx="28" cy="28" r="25" fill="none" stroke="#58bdf288" stroke-width="2" stroke-dasharray="1 4"/><path fill="#bcfaff" d="M28 9l8 22-8-5-8 5z"/><path fill="#267fcc" d="M28 47l-8-16 8-5 8 5z"/></svg><span>北</span></button>
- <div class="orbit-hint">拖动旋转&emsp;·&emsp;双击复位</div>
+ <button type="button" class="orient" aria-label="复位地图视角"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#0c325873" stroke="#86c9f866"/><circle cx="28" cy="28" r="25" fill="none" stroke="#58bdf288" stroke-width="2" stroke-dasharray="1 4"/><path fill="#bcfaff" d="M28 9l8 22-8-5-8 5z"/><path fill="#267fcc" d="M28 47l-8-16 8-5 8 5z"/></svg><span>北</span></button>
  ${
    prov
      ? '<svg class="geo-links" viewBox="0 0 1920 1080" aria-hidden="true"></svg>'

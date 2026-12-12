@@ -1,6 +1,5 @@
 <template>
   <screen-board page="13" :project="$route.query.projectName || '风电项目'">
-    <span slot="tools" class="chip warn">风向为固定值 · 数据口径待核</span>
     <p v-if="message" class="notice">{{ message }}</p>
     <div class="photo windphoto">
       <img src="@/board/art/wind-still.jpg" alt="" />

@@ -52,11 +52,8 @@
             </button>
           </div>
           <div class="deviceDetail card" aria-live="polite" v-if="device">
-            <div class="d-id">
-              <small>
-                <energy-icon name="inverter" />
-                已选设备
-              </small>
+            <div class="d-id" role="group" aria-label="已选设备">
+              <energy-icon name="inverter" />
               <b v-if="devices.length <= 8">{{ device.deviceName }}</b>
               <select v-else v-model.number="active" aria-label="选择设备">
                 <option v-for="(item, i) in devices" :value="i" :key="i">{{ item.deviceName }}</option>

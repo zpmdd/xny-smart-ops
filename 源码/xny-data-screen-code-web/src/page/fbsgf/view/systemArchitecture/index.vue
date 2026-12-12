@@ -20,12 +20,10 @@
             <energy-icon name="connect" />
             光储充系统架构
           </b>
-          逆变器与储能回路
         </div>
-        <div class="sketch-control">
-          <span>线路示意 · 不表示实时潮流</span>
-          <button class="btn" @click="playing = !playing">{{ playing ? '暂停示意' : '播放示意' }}</button>
-        </div>
+        <button class="btn sketch-control" @click="playing = !playing">
+          {{ playing ? '暂停线路示意' : '播放线路示意' }}
+        </button>
         <div class="sketch-lines" aria-hidden="true">
           <i
             v-for="(x, i) in paths"
