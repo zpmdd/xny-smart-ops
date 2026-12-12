@@ -1,7 +1,7 @@
 <template>
   <screen-board :page="weijiazhuang ? '03' : '06'" :project="name">
     <div class="photo"><img :src="photo" alt="" /></div>
-    <p v-if="message" class="notice" role="status" :title="message">{{ message }}</p>
+    <p v-if="message" class="notice" role="status" :title="d.statusDetail || message">{{ message }}</p>
     <main class="stage pv-station">
       <div class="upper">
         <div class="stack">

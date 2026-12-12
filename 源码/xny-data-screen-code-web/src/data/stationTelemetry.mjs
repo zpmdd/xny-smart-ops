@@ -91,10 +91,19 @@ export function stationReadings(snapshot, error = '') {
       source(String(1103 + i), '光伏' + zone + '区', 12289, inverterNames, snapshot, error)),
     source('1108', '箱变', 16385, transformerNames, snapshot, error),
     source('1109', '数采', 16385, collectorNames, snapshot, error)]
-  const status = error || sources.filter(s => s.status !== '已收数').map(s => s.label + ' · ' + s.status).join('　')
+  // 顶栏按状态合并，悬停及点位窗口仍能核对受影响的通道。
+  const issues = new Map()
+  for (const { status, label } of sources) {
+    if (error || status === '已收数') continue
+    if (!issues.has(status)) issues.set(status, [])
+    issues.get(status).push(label)
+  }
+  const status = error || Array.from(issues, ([reason, labels]) =>
+    (labels.length === 1 ? labels[0] : labels.length + ' 个通道') + ' · ' + reason).join('　')
+  const statusDetail = Array.from(issues, ([reason, labels]) => labels.join('、') + ' · ' + reason).join('\n')
   const benefit = factor => present(energy[0]) ? display(Math.trunc(energy[0]) * factor) : missing
   return {
-    sources, status,
+    sources, status, statusDetail,
     fdData: group('数据一览', periods.map((p, i) => metric(p + '发电量', display(energy[i]), '万kWh'))),
     syData: group('收益', periods.map((p, i) => metric(p + '收益', present(energy[i]) ? display(energy[i] * moneyPerKwh) : missing,
       '万元'))),

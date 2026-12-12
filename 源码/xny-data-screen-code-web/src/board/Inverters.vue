@@ -1,6 +1,6 @@
 <template>
   <screen-board :page="distributed ? '10' : weijiazhuang ? '04' : '07'" :project="project">
-    <p v-if="message" class="notice" role="status" :title="message">{{ message }}</p>
+    <p v-if="message" class="notice" role="status" :title="statusDetail || message">{{ message }}</p>
     <main class="stage inv">
       <div class="inv-top">
         <metric-card label="逆变器数据统计">
@@ -120,6 +120,7 @@ export default {
     pointsOpen: false,
     choosing: false,
     message: '',
+    statusDetail: '',
     data: {},
     pending: false,
   }),
@@ -226,6 +227,7 @@ export default {
       const d = stationReadings(snapshot, error)
       this.sources = d.sources
       this.message = d.status
+      this.statusDetail = d.statusDetail
       this.groups = [...new Set((snapshot?.inverters?.devices || []).map((r) => Math.ceil(r.number / 10)))]
       this.choices = this.groups.map(subarrayName)
       if (!this.choices.includes(this.group)) this.group = this.choices[0] || ''
